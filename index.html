@@ -1,0 +1,40 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Acompaña+ Vida · Prototipo</title><meta name="claude:search" content="Prototipo interactivo de Acompaña+ Vida, un asistente móvil para personas mayores. Permite crear y escuchar recordatorios, simular una llamada a un familiar y ajustar letra y contraste. Botones grandes en verde azulado y naranja.">
+<style>
+:root{--bg:#f4faf8;--c:#fff;--t:#14302d;--p:#0b6e66;--o:#b4460f;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1d1c;--c:#1b302e;--t:#eefaf7;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1d1c;--c:#1b302e;--t:#eefaf7}
+body{margin:0;background:var(--bg);color:var(--t);font:20px/1.35 system-ui,sans-serif}
+body.hc{--bg:#000;--c:#000;--t:#fff;--p:#003c9e;--o:#7a2b00}
+main{max-width:430px;margin:auto;padding:16px;zoom:var(--z,1)}
+header{display:flex;gap:10px;align-items:center}h1{font-size:1.35em;margin:0}header small{display:block}
+h2{font-size:1.3em}
+button{display:block;width:100%;margin:12px 0;padding:20px;border:2px solid transparent;border-radius:18px;background:var(--p);color:#fff;font:700 1.1em system-ui,sans-serif;cursor:pointer}
+.o{background:var(--o)}.s{background:var(--c);color:var(--t);border-color:var(--p)}
+.card{background:var(--c);border:2px solid var(--p);border-radius:16px;padding:14px;margin:10px 0}
+.card button{padding:10px;margin:8px 0 0}
+</style></head><body><main>
+<header><svg width="56" height="56" viewBox="0 0 56 56" aria-label="Logo"><rect width="56" height="56" rx="16" fill="#0b6e66"/><path d="M28 45C6 31 12 13 22 14q4 0 6 5q2-5 6-5c10-1 16 17-6 31z" fill="#fff"/><path d="M28 21v14M21 28h14" stroke="#b4460f" stroke-width="5" stroke-linecap="round"/></svg>
+<div><h1>Acompaña+ Vida</h1><small>Su día, más fácil</small></div></header><div id="v"></div></main>
+<script>
+let R=[{h:'08:00',t:'Tomar el medicamento'},{h:'11:00',t:'Cita médica'},{h:'17:00',t:'Caminar'}],N=null,z=1;
+const say=s=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='es-ES';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+const b=(x,a,c='')=>`<button class="${c}" onclick="${a}">${x}</button>`;
+const back=b('← Volver al inicio',"go('home')",'s');
+const V={
+home:()=>`<h2>Buenos días, Rosa</h2>`+b('🎤 Hablar',"go('voz')",'o')+b('📅 Mis recordatorios',"go('lista')")+b('📞 Llamar a mi familiar',"go('call')")+b('⚙️ Ajustes',"go('aj')",'s'),
+lista:()=>`<h2>Hoy</h2>`+R.map((r,i)=>`<div class="card"><b>${r.h}</b> · ${r.t} ${r.ok?'✅ Hecho':''}${b('🔊 Ver aviso',`av(${i})`,'s')}</div>`).join('')+back,
+voz:()=>`<h2>¿Qué desea recordar?</h2><p>Demostración: toque una frase para simular su voz.</p>`+['09:00|Tomar la pastilla','15:00|Cita con el doctor','18:00|Llamar a mi hermana'].map(x=>{let[h,t]=x.split('|');return b(`«${t} a las ${h}»`,`N={h:'${h}',t:'${t}'};go('ok')`)}).join('')+back,
+ok:()=>`<h2>¿Es correcto?</h2><div class="card">${N.t}<br><b>Hoy, ${N.h}</b></div>`+b('Sí, guardar','save()','o')+b('No, corregir',"go('voz')",'s'),
+aviso:()=>`<h2>⏰ Son las ${N.h}</h2><div class="card">${N.t}</div>`+b('✅ Ya lo hice',"N.ok=1;go('lista')",'o')+b('Recordar en 10 minutos',"go('luego')")+b('🔊 Repetir',"hablar()",'s'),
+luego:()=>`<h2>Le avisaré en 10 minutos</h2>`+back,
+call:()=>`<h2>¿Llamar a su hija Ana?</h2>`+b('📞 Sí, llamar',"go('ll')",'o')+b('Cancelar',"go('home')",'s'),
+ll:()=>`<h2>Llamando a Ana…</h2><p>Llamada simulada.</p>`+b('Colgar',"go('home')",'o'),
+aj:()=>`<h2>Ajustes</h2>`+b('A+ Letra más grande','size(.1)')+b('A− Letra más pequeña','size(-.1)')+b('◐ Alto contraste',"document.body.classList.toggle('hc')")+b('🔊 Probar voz',"say('Hola, soy Acompaña más Vida')")+`<div class="card">🔒 Este prototipo no guarda ni envía datos personales.</div>`+back};
+function go(s){v.innerHTML=V[s]();scrollTo(0,0);if(s=='ok')say('¿Es correcto? '+N.t+' a las '+N.h)}
+function hablar(){say('Son las '+N.h+'. '+N.t)}
+function av(i){N=R[i];go('aviso');hablar()}
+function save(){R.push(N);R.sort((a,c)=>a.h.localeCompare(c.h));say('Recordatorio guardado');go('lista')}
+function size(d){z=Math.min(1.4,Math.max(.9,z+d));document.documentElement.style.setProperty('--z',z)}
+go('home')
+</script></body></html>
